@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V PRO AI - Story Studio</title>
+  <style>
+    :root {
+      --bg: #0b0b10;
+      --panel: #14141f;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f4f4f6;
+      --muted: #a1a1aa;
+      --accent: #a78bfa;
+      --accent2: #7c3aed;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1d1633 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 6%;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: rgba(11, 11, 16, 0.85);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    .logo { font-weight: 800; letter-spacing: 1px; font-size: 20px; color: #fff; }
+    .btn, .btn2 {
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      border: 1px solid var(--accent);
+      color: #fff;
+    }
+    .btn { background: var(--accent2); }
+    .btn2 { background: transparent; border-color: var(--border); }
+    .hero { max-width: 920px; margin: 0 auto; padding: 48px 20px 24px; text-align: center; }
+    h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.1; margin-bottom: 14px; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .sub, .sub2 { color: var(--muted); max-width: 680px; margin: 0 auto 24px; }
+    .dash, .studio, .packagebox {
+      text-align: left;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-top: 20px;
+    }
+    .dash { display: none; }
+    .dash-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+    .dbox { background: rgba(255,255,255,0.04); padding: 14px; border-radius: 12px; font-size: 12px; color: var(--muted); }
+    .dbox strong { display: block; font-size: 22px; color: #fff; }
+    label, .field-label { display: block; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      padding: 12px;
+      font-size: 14px;
+      resize: vertical;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .pill.active { background: rgba(167, 139, 250, 0.25); border-color: var(--accent); color: #fff; }
+    .genbtn {
+      margin-top: 18px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .genbtn:hover { opacity: 0.92; }
+    #msg { margin-top: 10px; font-size: 13px; color: #c4b5fd; min-height: 20px; }
+    .packagebox { display: none; }
+    .pkg-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pkg-meta { font-size: 12px; color: var(--muted); }
+    .copy-all-btn, .mini-copy {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .out-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .out-card {
+      background: #0d0d14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .out-card h4 { font-size: 14px; margin-bottom: 8px; color: var(--accent); }
+    pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: #e4e4e7; }
+    .sec { max-width: 1060px; margin: 48px auto; padding: 0 20px; text-align: center; }
+    .sec h2 { font-size: 28px; margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    .card {
+      height: 220px;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: flex-end;
+      text-align: left;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); }
+    .price { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; text-align: left; }
+    .pbox {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .pbox.pop { border-color: var(--accent); }
+    .pr { font-size: 36px; font-weight: 800; margin: 10px 0; }
+    .pbox ul { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+    .cta { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #fff; cursor: pointer; font-weight: 600; }
+    footer { text-align: center; padding: 36px 20px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .mbox {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+    }
+    .close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .google, .submit {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .google { background: #fff; color: #111; }
+    .submit { background: var(--accent2); color: #fff; border: none; }
+    .divider { margin: 14px 0; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+    .mbox input {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d0d14;
+      color: #fff;
+    }
+    .small { font-size: 11px; color: var(--muted); margin-top: 12px; }
+    @media (max-width: 560px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .top { flex-wrap: wrap; gap: 10px; }
+    }
+  </style>
+<base target="_blank">
+</head>
+<body>
+  <header class="top">
+    <div class="logo">V PRO AI</div>
+    <div id="navAuth" style="display: flex; gap: 10px;">
+      <button class="btn2" id="loginBtn" type="button">Log in</button>
+      <button class="btn" id="signupBtn" type="button">Get Started</button>
+    </div>
+    <div id="navUser" style="display: none; gap: 10px; align-items: center;">
+      <button class="btn2" id="dashBtn" type="button">Dashboard</button>
+      <button class="btn" id="logoutBtn" type="button">Log out</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Your Story Deserves<br /><em>To Be A Film.</em></h1>
+    <p class="sub">Enter a title or idea. Get Photo Prompts, Script, Camera/Audio notes, and Captions/Hashtags in separate sections.</p>
+
+    <div id="dash" class="dash">
+      <h3 id="dashWelcome">Welcome back</h3>
+      <p>Your studio is ready. Each full story package generation uses 1 credit.</p>
+      <div class="dash-grid">
+        <div class="dbox"><strong id="dashCredits">40</strong>CREDITS LEFT</div>
+        <div class="dbox"><strong id="dashVideos">0</strong>FILMS MADE</div>
+        <div class="dbox"><strong>PRO</strong>PLAN - ACTIVE</div>
+      </div>
+      <p style="margin-top: 14px;">Tip: Click any story card below to load its title/prompt into your studio.</p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+        <button id="refillBtn" style="background: rgba(167,139,250,.18); border: 1px solid #a78bfa; color: #fff; padding: 9px 16px; border-radius: 999px; cursor: pointer; font-size: 12px;" type="button">Refill 40 Credits</button>
+        <button id="dashLogoutBtn" style="background: transparent; border: 1px solid rgba(255,255,255,.2); color: #fff; padding: 9px 16px; border-radius: 999px; cursor: pointer; font-size: 12px;" type="button">Log out</button>
+      </div>
+    </div>
+
+    <div id="studio" class="studio">
+      <label for="prompt">TITLE OR STORY IDEA</label>
+      <textarea id="prompt" placeholder="Example: Quiet Sacrifice - or - A small boy from a village who dreams of becoming a doctor..."></textarea>
+
+      <span class="field-label" style="margin-top: 14px;">MOOD</span>
+      <div id="moods" class="pills">
+        <button class="pill active" type="button">Emotional</button>
+        <button class="pill" type="button">Inspirational</button>
+        <button class="pill" type="button">Cinematic</button>
+        <button class="pill" type="button">Funny</button>
+        <button class="pill" type="button">Romantic</button>
+      </div>
+
+      <span class="field-label" style="margin-top: 14px;">CAMERA</span>
+      <div id="cams" class="pills">
+        <button class="pill active" type="button">Crash Zoom In</button>
+        <button class="pill" type="button">Slow Motion</button>
+        <button class="pill" type="button">Orbit 360</button>
+        <button class="pill" type="button">Dolly Forward</button>
+      </div>
+
+      <span class="field-label" style="margin-top: 14px;">SCRIPT LANGUAGE</span>
+      <div id="langs" class="pills">
+        <button class="pill active" type="button">Sinhala</button>
+        <button class="pill" type="button">English</button>
+        <button class="pill" type="button">English + Sinhala</button>
+      </div>
+
+      <button id="genBtn" class="genbtn" type="button">Create Complete Film Package &gt;</button>
+      <p id="msg"></p>
+    </div>
+
+    <div id="packageBox" class="packagebox">
+      <div class="pkg-head">
+        <div>
+          <h3>Your Complete Film Package</h3>
+          <div id="pkgMeta" class="pkg-meta"></div>
+        </div>
+        <button id="copyAllBtn" class="copy-all-btn" type="button">Copy All Sections</button>
+      </div>
+      <div class="out-grid">
+        <div class="out-card">
+          <div>
+            <h4>1. Photo Prompts (Scene-by-Scene)</h4>
+            <pre id="outPhotoPrompts"></pre>
+          </div>
+          <button class="mini-copy" data-target="outPhotoPrompts" type="button">Copy Photo Prompts</button>
+        </div>
+        <div class="out-card">
+          <div>
+            <h4>2. Script (Voice-Over and Dialogue)</h4>
+            <pre id="outScript"></pre>
+          </div>
+          <button class="mini-copy" data-target="outScript" type="button">Copy Script</button>
+        </div>
+        <div class="out-card">
+          <div>
+            <h4>3. Camera and Audio Notes</h4>
+            <pre id="outCameraAudio"></pre>
+          </div>
+          <button class="mini-copy" data-target="outCameraAudio" type="button">Copy Camera and Audio</button>
+        </div>
+        <div class="out-card">
+          <div>
+            <h4>4. Caption and Hashtags</h4>
+            <pre id="outCaptionTags"></pre>
+          </div>
+          <button class="mini-copy" data-target="outCaptionTags" type="button">Copy Caption and Tags</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>Stories That Touched Hearts</h2>
+    <p class="sub2">Click any card to test its title/concept in the studio.</p>
+    <div class="grid">
+      <div class="card" data-title="A Boy Who Never Gave Up" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>A Boy Who Never Gave Up</strong><p style="font-size: 12px; color: #d4d4d8;">Emotional - 4K</p></div>
+      </div>
+      <div class="card" data-title="Sunset Along the Coast" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>Sunset Along the Coast</strong><p style="font-size: 12px; color: #d4d4d8;">Romantic - 4K</p></div>
+      </div>
+      <div class="card" data-title="Her Dream, Her Craft" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>Her Dream, Her Craft</strong><p style="font-size: 12px; color: #d4d4d8;">Inspirational - 4K</p></div>
+      </div>
+      <div class="card" data-title="Quiet Sacrifice" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>Quiet Sacrifice</strong><p style="font-size: 12px; color: #d4d4d8;">Emotional - 4K</p></div>
+      </div>
+      <div class="card" data-title="Motion and Freedom" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1517841905240-472988babdf9?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>Motion and Freedom</strong><p style="font-size: 12px; color: #d4d4d8;">Inspirational - 4K</p></div>
+      </div>
+      <div class="card" data-title="Small Shop, Big Vision" style="background: linear-gradient(180deg,transparent,rgba(0,0,0,.75)),url('https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=700&q=80') center/cover;" tabindex="0">
+        <div><strong>Small Shop, Big Vision</strong><p style="font-size: 12px; color: #d4d4d8;">Heart Touching - 4K</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="sec">
+    <h2>Simple Pricing</h2>
+    <p class="sub2">Start free. Upgrade when you love the workflow.</p>
+    <div class="price">
+      <div class="pbox">
+        <div>
+          <h3>Starter</h3>
+          <div class="pr">$0</div>
+          <ul><li>10 Full Packages / Month</li><li>720p Preview Quality</li><li>Core Camera Presets</li></ul>
+        </div>
+        <button class="cta" data-plan="Starter" type="button">Start Free</button>
+      </div>
+      <div class="pbox pop">
+        <div>
+          <h3>Pro - Most Loved</h3>
+          <div class="pr">$9 <span style="font-size: 16px;">/mo</span></div>
+          <ul><li>150 Credits / Month</li><li>4K + Sound + Voice Options</li><li>All Cameras + No Watermark</li></ul>
+        </div>
+        <button class="cta" data-plan="Pro" style="background: #a78bfa; color: #fff;" type="button">Go Pro</button>
+      </div>
+      <div class="pbox">
+        <div>
+          <h3>Studio</h3>
+          <div class="pr">$29 <span style="font-size: 16px;">/mo</span></div>
+          <ul><li>600 Shared Credits / Month</li><li>5 Team Members</li><li>Priority Support</li></ul>
+        </div>
+        <button class="cta" data-plan="Studio" type="button">For Teams</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>V PRO AI (c) 2026 - Built for Creators in Sri Lanka and Beyond<br />Privacy - Terms - Contact</footer>
+
+  <div id="modal" class="modal">
+    <div class="mbox">
+      <button class="close" id="closeModal" type="button">X</button>
+      <div class="logo" style="font-size: 24px;">V PRO AI</div>
+      <h3 id="modalTitle" style="margin-top: 12px;">Welcome back</h3>
+      <p id="modalSub" class="sub">Log in to your V PRO AI account to continue creating.</p>
+      <button class="google" id="googleDemoBtn" type="button">G Continue with Demo Google Account</button>
+      <div class="divider">OR CONTINUE WITH EMAIL</div>
+      <input id="authName" type="text" placeholder="Your Name" />
+      <input id="authEmail" type="email" placeholder="Email address" />
+      <input id="authPass" type="password" placeholder="Password (6+ chars)" />
+      <button id="modalSubmit" class="submit" type="button">Continue &gt;</button>
+      <p id="authMsg" style="font-size: 13px; margin-top: 10px;"></p>
+      <p class="small">By continuing, you agree to our Terms and Privacy Policy.<br />Your demo state is saved in your browser.</p>
+    </div>
+  </div>
+
+  <script>
+    // ---- State (demo, saved in localStorage) ----
+    let state;
+    try {
+      state = JSON.parse(localStorage.getItem('vpro_demo')) || null;
+    } catch (e) { state = null; }
+    if (!state || typeof state !== 'object') {
+      state = { loggedIn: false, name: 'Creator', credits: 40, films: 0 };
+    }
+    state.credits = Number.isFinite(state.credits) ? state.credits : 40;
+    state.films = Number.isFinite(state.films) ? state.films : 0;
+
+    const saveState = () => localStorage.setItem('vpro_demo', JSON.stringify(state));
+
+    const modal = document.getElementById('modal');
+    const dash = document.getElementById('dash');
+    const navAuth = document.getElementById('navAuth');
+    const navUser = document.getElementById('navUser');
+
+    function renderAuth() {
+      navAuth.style.display = state.loggedIn ? 'none' : 'flex';
+      navUser.style.display = state.loggedIn ? 'flex' : 'none';
+      dash.style.display = state.loggedIn ? 'block' : 'none';
+      document.getElementById('dashWelcome').textContent = `Welcome back, ${state.name}`;
+      document.getElementById('dashCredits').textContent = state.credits;
+      document.getElementById('dashVideos').textContent = state.films;
+    }
+
+    function openModal(mode = 'login') {
+      document.getElementById('modalTitle').textContent = mode === 'signup' ? 'Create your V PRO AI account' : 'Welcome back';
+      document.getElementById('modalSub').textContent = mode === 'signup'
+        ? 'Sign up to start creating story packages.'
+        : 'Log in to your V PRO AI account to continue creating.';
+      document.getElementById('authMsg').textContent = '';
+      modal.classList.add('open');
+    }
+
+    function closeModal() { modal.classList.remove('open'); }
+
+    function loginUser(name) {
+      state.loggedIn = true;
+      state.name = (name || 'Creator').trim() || 'Creator';
+      saveState();
+      renderAuth();
+      closeModal();
+    }
+
+    document.getElementById('loginBtn').onclick = () => openModal('login');
+    document.getElementById('signupBtn').onclick = () => openModal('signup');
+    document.getElementById('closeModal').onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+    document.getElementById('googleDemoBtn').onclick = () => loginUser('Supul (Demo)');
+
+    function submitEmailAuth() {
+      const name = document.getElementById('authName').value || 'Creator';
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPass').value;
+      if (!/^\S+@\S+\.\S+$/.test(email)) {
+        document.getElementById('authMsg').textContent = 'Enter a valid email address.';
+        return;
+      }
+      if (pass.length < 6) {
+        document.getElementById('authMsg').textContent = 'Password must be at least 6 characters.';
+        return;
+      }
+      loginUser(name);
+    }
+    document.getElementById('modalSubmit').onclick = submitEmailAuth;
+    ['authName', 'authEmail', 'authPass'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitEmailAuth();
+      });
+    });
+
+    const logout = () => {
+      state.loggedIn = false;
+      saveState();
+      renderAuth();
+      document.getElementById('packageBox').style.display = 'none';
+    };
+    document.getElementById('logoutBtn').onclick = logout;
+    document.getElementById('dashLogoutBtn').onclick = logout;
+    document.getElementById('dashBtn').onclick = () => {
+      dash.style.display = dash.style.display === 'block' ? 'none' : 'block';
+    };
+    document.getElementById('refillBtn').onclick = () => {
+      state.credits += 40;
+      saveState();
+      renderAuth();
+    };
+
+    function bindPills(containerId) {
+      const box = document.getElementById(containerId);
+      box.querySelectorAll('.pill').forEach((btn) => {
+        btn.onclick = () => {
+          box.querySelectorAll('.pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        };
+      });
+    }
+    bindPills('moods');
+    bindPills('cams');
+    bindPills('langs');
+
+    const activePill = (id) => document.querySelector(`#${id} .pill.active`)?.textContent || '';
+
+    document.querySelectorAll('.card').forEach((card) => {
+      card.onclick = () => {
+        document.getElementById('prompt').value = card.dataset.title;
+        document.getElementById('studio').scrollIntoView({ behavior: 'smooth' });
+      };
+      card.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
+      };
+    });
+
+    document.querySelectorAll('.cta').forEach((btn) => {
+      btn.onclick = () => {
+        if (!state.loggedIn) openModal('signup');
+        else document.getElementById('msg').textContent = `Selected ${btn.dataset.plan} demo plan.`;
+      };
+    });
+
+    // ---- Package generation ----
+    document.getElementById('genBtn').onclick = () => {
+      const title = document.getElementById('prompt').value.trim();
+      const msg = document.getElementById('msg');
+      if (!title) {
+        msg.textContent = 'Please enter a title or story idea first.';
+        return;
+      }
+      if (state.loggedIn) {
+        if (state.credits <= 0) {
+          msg.textContent = 'No credits left. Click Refill 40 Credits in Dashboard.';
+          return;
+        }
+        state.credits -= 1;
+        state.films += 1;
+        saveState();
+        renderAuth();
+      }
+
+      const mood = activePill('moods');
+      const cam = activePill('cams');
+      const lang = activePill('langs');
+
+      document.getElementById('pkgMeta').textContent = `Title: ${title} \u2022 Mood: ${mood} \u2022 Camera: ${cam} \u2022 Lang: ${lang}`;
+      document.getElementById('outPhotoPrompts').textContent =
+`Scene 1: 9:16 vertical, ${mood.toLowerCase()} lighting, establishing shot for "${title}", 4K photorealistic.
+Scene 2: Medium shot focusing on emotion and small details, ${cam.toLowerCase()} framing.
+Scene 3: Golden hour payoff frame with warm rim light and shallow depth of field.`;
+
+      document.getElementById('outScript').textContent =
+`[Hook - 0:00] ${title} \u2014 every big change starts in silence.
+[Build - 0:03] Even when nobody claps, keep building.
+[Ending - 0:07] Watch how it ends.`;
+
+      document.getElementById('outCameraAudio').textContent =
+`Camera: ${cam} (8s vertical Short)
+Audio: Soft ambient pad + subtle riser + clean VO
+Language: ${lang}`;
+
+      document.getElementById('outCaptionTags').textContent =
+`${title} (${mood}) \u2014 Full story package ready.
+#VPROAI #StoryStudio #ShortFilm #AITools #SriLankaCreators`;
+
+      document.getElementById('packageBox').style.display = 'block';
+      document.getElementById('packageBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      msg.textContent = 'Package generated!';
+    };
+
+    // ---- Copy buttons (fixed label restore) ----
+    function flashButton(btn, doneText) {
+      const original = btn.dataset.original || btn.textContent;
+      btn.dataset.original = original;
+      btn.textContent = doneText;
+      setTimeout(() => { btn.textContent = original; }, 1200);
+    }
+
+    document.querySelectorAll('.mini-copy').forEach((btn) => {
+      btn.onclick = () => {
+        const text = document.getElementById(btn.dataset.target).textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        flashButton(btn, 'Copied!');
+      };
+    });
+
+    document.getElementById('copyAllBtn').onclick = () => {
+      const all = ['outPhotoPrompts', 'outScript', 'outCameraAudio', 'outCaptionTags']
+        .map((id) => document.getElementById(id).textContent)
+        .join('\n\n---\n\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(all).catch(() => {});
+      flashButton(document.getElementById('copyAllBtn'), 'Copied All!');
+    };
+
+    renderAuth();
+  </script>
+</body>
+</html>
